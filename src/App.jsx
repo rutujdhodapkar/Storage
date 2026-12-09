@@ -26,17 +26,17 @@ const initialFields = [
 ["संपर्क व्यक्ती","श्री. सुनील बाविस्कर"],
 ["संपर्क क्रमांक","+91 98815 29001"],
 ["अपेक्षा","उच्चशिक्षित, अनुरूप व सुशिक्षित कुटुंबातील वर."]
-].map((r,i)=>({id:"row-"+i,label:r[0],value:r[1],colon:true,column:0}));
+].map((r,i)=>({id:"row-"+i,label:r[0],value:r[1],colon:true,column:i<12?0:1,line:true}));
 
 export default function App(){
  const [photo,setPhoto]=useState("");
  const [rows,setRows]=useState(initialFields);
- const [columns,setColumns]=useState([0]);
+ const [columns,setColumns]=useState([0,1]);
  const [activeColumn,setActiveColumn]=useState(0);
  const [showLines,setShowLines]=useState(true);
  const [pageColor,setPageColor]=useState("#fffdf8");
  const palettes=[{name:"क्लासिक",value:"#fffdf8"},{name:"आयव्हरी",value:"#f6f0e5"},{name:"उबदार क्रीम",value:"#fff4df"},{name:"सॉफ्ट रोज",value:"#f9eeee"},{name:"सेज",value:"#eef3e9"},{name:"स्काय",value:"#edf3f8"}];
- const [photoBox,setPhotoBox]=useState({x:570,y:112,w:170,h:205,r:24});
+ const [photoBox,setPhotoBox]=useState({x:620,y:24,w:125,h:155,r:18});
  const [scale,setScale]=useState(1);
  const [dragId,setDragId]=useState(null);
  const [showPhotoTools,setShowPhotoTools]=useState(false);
@@ -77,7 +77,7 @@ export default function App(){
    <label>रुंदी <input type="range" min="80" max="300" value={photoBox.w} onChange={e=>setPhotoBox(v=>({...v,w:+e.target.value,x:Math.min(v.x,794-(+e.target.value))}))}/></label>
    <label>उंची <input type="range" min="90" max="340" value={photoBox.h} onChange={e=>setPhotoBox(v=>({...v,h:+e.target.value,y:Math.min(v.y,1123-(+e.target.value))}))}/></label>
    <label>कोपऱ्यांची वक्रता <input type="range" min="0" max="90" value={photoBox.r} onChange={e=>setPhotoBox(v=>({...v,r:+e.target.value}))}/></label>
-   <button className="secondary-action" onClick={()=>setPhotoBox({x:570,y:112,w:170,h:205,r:24})}><RotateCcw size={14}/> रीसेट</button>
+   <button className="secondary-action" onClick={()=>setPhotoBox({x:620,y:24,w:125,h:155,r:18})}><RotateCcw size={14}/> रीसेट</button>
   </div>}</div>
   <div className="canvas-viewport" ref={canvasWrap}><div className="canvas-scaler" style={{width:794*scale,height:1123*scale}}>
    <article className="biodata" style={{transform:"scale("+scale+")",backgroundColor:pageColor,"--columns":columns.length}} onDoubleClick={editOnDoubleClick}>
