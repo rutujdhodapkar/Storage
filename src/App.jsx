@@ -4,24 +4,19 @@ import { Printer, Upload, UserRound, Plus } from "lucide-react";
 const fields = [
   ["वधूचे नाव", "कु. शिल्पा चंद्रकांत खेडगावकर"],
   ["वडिलांचे नाव", "श्री. चंद्रकांत विष्णू खेडगावकर"],
-  ["वडिलांचा व्यवसाय", "सेवानिवृत्त — इंडियन ऑइल"],
-  ["आईचे नाव", "श्रीमती रजनी खेडगावकर"],
-  ["आईचा व्यवसाय", "गृहिणी"],
+  ["", "सेवानिवृत्त — इंडियन ऑइल, नाशिक"],
   ["कुळ", "वडनेरे"],
   ["जन्म तारीख", "०९ एप्रिल १९८८"],
   ["जन्म वेळ", "सायंकाळी ५:३५"],
   ["जन्म ठिकाण", "नाशिक"],
   ["उंची", "५ फूट ३ इंच"],
   ["मामा", "श्री. अरुण बाबुराव चौधरी — कळवा, मुंबई"],
-  ["रक्तगट", "ओ निगेटिव्ह (O-ve)"],
+  ["रक्तगट", "ओ निगेटिव्ह"],
   ["शिक्षण", "बी.ई. — यांत्रिक अभियांत्रिकी"],
   ["नोकरी", "पॅकर इंडिया लिमिटेड"],
   ["नोकरीचे ठिकाण", "बालेवाडी, पुणे"],
   ["वार्षिक उत्पन्न", "₹३५ लाख वार्षिक"],
-  ["बहिणी", "३"],
-  ["बहिणींचे कुटुंबीय", "श्री. संतोष शरद ढोडपकर — नाशिक; श्री. सुनील गणपत बाविस्कर — पिंपळगाव बसवंत; श्री. विशाल राजेंद्र भामरे — नाशिक"],
-  ["मूळ गाव", "नाशिक"],
-  ["पत्ता", "एन ४२, जे. सी. २/१/५, रायगड चौक, पवन नगर, सिडको, नाशिक – ४२२००८"],
+  ["वडिलांचा पत्ता", "एन ४२, जे. सी. २/१/५, रायगड चौक, पवन नगर, सिडको, नाशिक – ४२२००८"],
   ["संपर्क", "श्री. सुनील बाविस्कर — +९१ ९८८१५ २९००१"],
   ["अपेक्षा", "उच्चशिक्षित, समजूतदार व अनुरूप वर अपेक्षित."]
 ];
@@ -51,21 +46,18 @@ export default function App() {
         <button onClick={() => window.print()}><Printer size={16}/> प्रिंट / PDF</button>
       </div>
     </div>
-    <p className="edit-hint">कोणताही मजकूर बदलण्यासाठी त्यावर दोनदा क्लिक करा. नवीन ओळ जोडण्यासाठी “माहिती जोडा” निवडा.</p>
+    <p className="edit-hint">मजकूर बदलण्यासाठी त्यावर दोनदा क्लिक करा. नवीन ओळ जोडण्यासाठी “माहिती जोडा” निवडा.</p>
     <article className="biodata" onDoubleClick={editOnDoubleClick}>
       <div className="auspicious" data-editable>॥ श्री गणेशाय नमः ॥</div>
       <header className="biodata-header">
-        <div className="title-area">
-          <h1 data-editable>परिचय पत्र</h1>
-          <p data-editable>वधू परिचय</p>
-        </div>
-        <label className="photo-frame" htmlFor="photo-upload">
-          {photo ? <img src={photo} alt="वधूचे छायाचित्र"/> : <><UserRound size={38}/><span>वधूचे छायाचित्र</span><small><Upload size={13}/> फोटो निवडा</small></>}
-        </label>
-        <input id="photo-upload" className="file-input" type="file" accept="image/*" onChange={uploadPhoto}/>
+        <h1 data-editable>परिचय पत्र</h1>
       </header>
+      <label className="photo-frame" htmlFor="photo-upload">
+        {photo ? <img src={photo} alt="वधूचे छायाचित्र"/> : <><UserRound size={40}/><span>वधूचे छायाचित्र</span><small><Upload size={13}/> फोटो निवडा</small></>}
+      </label>
+      <input id="photo-upload" className="file-input" type="file" accept="image/*" onChange={uploadPhoto}/>
       <div className="details-list">
-        {fields.map(([label,value],i) => <div className="detail-row" key={i}>
+        {fields.map(([label,value],i) => <div className={`detail-row ${i < 9 ? "photo-side-row" : ""}`} key={i}>
           <div className="detail-label" data-editable>{label}</div><div className="detail-colon">:-</div><div className="detail-value" data-editable>{value}</div>
         </div>)}
         {extraRows.map(row => <div className="detail-row" key={row.id}>
