@@ -52,9 +52,9 @@ export default function App(){
      {photo?<img src={photo} alt="वधूचे छायाचित्र"/>:<div className="photo-placeholder"><UserRound size={42}/><span>वधूचे छायाचित्र</span><small><Move size={12}/> ड्रॅग करा</small></div>}<span className="photo-move-hint"><Move size={12}/></span>
     </div>
     <div className="details-list" style={{"--columns":columns.length}}>
-     {columns.map((col,index)=><section className="detail-column" key={col} data-column={col}>
+     {columns.map((col,index)=><section className="detail-column" key={col} data-column={col} style={{"--row-count":Math.max(1,rows.filter(r=>r.column===col).length)}}>
       <div className="column-heading">स्तंभ {index+1}</div>
-      {rows.filter(r=>r.column===col).map(row=><div className="detail-row" key={row.id} draggable onDragStart={()=>setDragId(row.id)} onDragOver={e=>e.preventDefault()} onDrop={()=>reorder(row.id)} onDragEnd={()=>setDragId(null)} style={{opacity:dragId===row.id?.45:1,borderBottom:showLines&&row.line!==false?undefined:"none"}}>
+      {rows.filter(r=>r.column===col).map(row=><div className="detail-row" key={row.id} draggable onDragStart={()=>setDragId(row.id)} onDragOver={e=>e.preventDefault()} onDrop={()=>reorder(row.id)} onDragEnd={()=>setDragId(null)} style={{opacity:dragId===row.id ? .45 : 1,borderBottom:showLines&&row.line!==false?undefined:"none"}}>
        <span className="row-grip" title="ओळ हलवा"><GripVertical size={14}/></span>
        <div className="detail-label" data-editable>{row.label}</div>
        <div className="detail-colon" data-editable contentEditable suppressContentEditableWarning style={{visibility:row.colon?"visible":"hidden"}}>:-</div>
