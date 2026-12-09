@@ -28,6 +28,8 @@ export default function App(){
  const toggleLine=id=>setRows(v=>v.map(r=>r.id===id?{...r,line:!(r.line!==false)}:r));
  const startPhotoDrag=e=>{e.preventDefault();drag.current={x:e.clientX,y:e.clientY,ox:photoBox.x,oy:photoBox.y};e.currentTarget.setPointerCapture(e.pointerId);};
  const movePhoto=e=>{if(!drag.current)return;const d=drag.current;setPhotoBox(v=>({...v,x:Math.max(0,Math.min(794-v.w,d.ox+(e.clientX-d.x)/scale)),y:Math.max(0,Math.min(1123-v.h,d.oy+(e.clientY-d.y)/scale))}));};
+ const startPhotoResize=(e,corner)=>{e.preventDefault();e.stopPropagation();drag.current={mode:"resize",corner,x:e.clientX,y:e.clientY,box:{...photoBox}};e.currentTarget.setPointerCapture(e.pointerId);};
+ const resizePhoto=e=>{const d=drag.current;if(!d||d.mode!=="resize")return;const dx=(e.clientX-d.x)/scale,dy=(e.clientY-d.y)/scale;const ratio=d.box.w/d.box.h;let dw=(d.corner.includes("e")?dx:-dx),dh=(d.corner.includes("s")?dy:-dy);let delta=Math.abs(dw)>Math.abs(dh*ratio)?dw:dh*ratio;let w=Math.max(80,Math.min(340,d.box.w+delta)),h=w/ratio;if(h>380){h=380;w=h*ratio;}let x=d.box.x+(d.corner.includes("w")?d.box.w-w:0),y=d.box.y+(d.corner.includes("n")?d.box.h-h:0);x=Math.max(0,Math.min(794-w,x));y=Math.max(0,Math.min(1123-h,y));setPhotoBox(v=>({...v,x,y,w,h}));};
  const reorder=(targetId,targetColumn)=>{if(!dragId||dragId===targetId)return;setRows(old=>{const a=[...old],from=a.findIndex(x=>x.id===dragId),to=a.findIndex(x=>x.id===targetId);if(from<0)return old;const [item]=a.splice(from,1);item.column=targetColumn;if(to<0){a.push(item);return a;}const insertAt=a.findIndex(x=>x.id===targetId);a.splice(insertAt,0,item);return a;});setDragId(null);};
  return <main className="page-shell">
   <div className="toolbar"><span>विवाह परिचयपत्र संपादक</span><div className="toolbar-actions">
@@ -38,7 +40,7 @@ export default function App(){
    <button onClick={()=>window.print()}><Printer size={15}/> PDF / प्रिंट</button>
   </div></div>
   <div className="color-editor"><strong>पानाचा रंग</strong>{palettes.map(p=><button key={p.value} className={pageColor===p.value?"active":""} title={p.name} onClick={()=>setPageColor(p.value)}><i style={{background:p.value}}/>{p.name}</button>)}<label className="custom-color">कस्टम रंग <input type="color" value={pageColor} onChange={e=>setPageColor(e.target.value)}/></label><label className="line-toggle"><input type="checkbox" checked={showLines} onChange={e=>setShowLines(e.target.checked)}/> ओळींच्या विभाजक रेषा दाखवा</label></div>
-  <div className="editor-help">फोटो ड्रॅग करा. ओळी त्याच स्तंभात ड्रॅग करून क्रम बदला. मजकूर बदलण्यासाठी दोनदा क्लिक करा.</div>
+  <div className="editor-help">फोटो हलवण्यासाठी ड्रॅग करा; कोपऱ्यावरील बिंदू ड्रॅग करून आकार बदला. मजकूर बदलण्यासाठी दोनदा क्लिक करा.</div>
   <div className="photo-editor"><label className="upload-control" htmlFor="photo-upload"><Upload size={15}/> फोटो अपलोड करा</label><input id="photo-upload" className="file-input" type="file" accept="image/*" onChange={uploadPhoto}/>{showPhotoTools&&<div className="photo-controls">
    <label>रुंदी <input type="range" min="80" max="300" value={photoBox.w} onChange={e=>setPhotoBox(v=>({...v,w:+e.target.value,x:Math.min(v.x,794-(+e.target.value))}))}/></label>
    <label>उंची <input type="range" min="90" max="340" value={photoBox.h} onChange={e=>setPhotoBox(v=>({...v,h:+e.target.value,y:Math.min(v.y,1123-(+e.target.value))}))}/></label>
@@ -48,8 +50,9 @@ export default function App(){
   <div className="canvas-viewport" ref={canvasWrap}><div className="canvas-scaler" style={{width:794*scale,height:1123*scale}}>
    <article className="biodata" style={{transform:"scale("+scale+")",backgroundColor:pageColor,"--columns":columns.length}} onDoubleClick={editOnDoubleClick}>
     <div className="auspicious" data-editable>॥ श्री गणेशाय नमः ॥</div><header className="biodata-header"><h1 data-editable>परिचय पत्र</h1></header>
-    <div className="photo-frame" style={{left:photoBox.x,top:photoBox.y,width:photoBox.w,height:photoBox.h,borderRadius:photoBox.r,touchAction:"none"}} onPointerDown={startPhotoDrag} onPointerMove={movePhoto} onPointerUp={()=>drag.current=null} onPointerCancel={()=>drag.current=null}>
+    <div className="photo-frame" style={{left:photoBox.x,top:photoBox.y,width:photoBox.w,height:photoBox.h,borderRadius:photoBox.r,touchAction:"none"}} onPointerDown={startPhotoDrag} onPointerMove={e=>{if(drag.current?.mode==="resize")resizePhoto(e);else movePhoto(e);}} onPointerUp={()=>drag.current=null} onPointerCancel={()=>drag.current=null}>
      {photo?<img src={photo} alt="वधूचे छायाचित्र"/>:<div className="photo-placeholder"><UserRound size={42}/><span>वधूचे छायाचित्र</span><small><Move size={12}/> ड्रॅग करा</small></div>}<span className="photo-move-hint"><Move size={12}/></span>
+     {["nw","ne","sw","se"].map(c=><button key={c} type="button" className={"photo-resize-handle "+c} aria-label="फोटोचा आकार बदला" onPointerDown={e=>startPhotoResize(e,c)} onPointerMove={resizePhoto} onPointerUp={()=>drag.current=null} onPointerCancel={()=>drag.current=null}/>)}
     </div>
     <div className="details-list" style={{"--columns":columns.length}}>
      {columns.map((col,index)=><section className="detail-column" key={col} data-column={col} style={{"--row-count":Math.max(1,rows.filter(r=>r.column===col).length)}}>
