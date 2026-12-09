@@ -86,17 +86,23 @@ export default function App(){
      {photo?<img src={photo} alt="वधूचे छायाचित्र"/>:<div className="photo-placeholder"><UserRound size={42}/><span>वधूचे छायाचित्र</span><small><Move size={12}/> ड्रॅग करा</small></div>}<span className="photo-move-hint"><Move size={12}/></span>
      {["nw","ne","sw","se"].map(c=><button key={c} type="button" className={"photo-resize-handle "+c} aria-label="फोटोचा आकार बदला" onPointerDown={e=>startPhotoResize(e,c)} onPointerMove={resizePhoto} onPointerUp={()=>drag.current=null} onPointerCancel={()=>drag.current=null}/>)}
     </div>
-    <div className="details-list" style={{"--columns":columns.length}}>
-     {columns.map((col,index)=><section className="detail-column" key={col} data-column={col} style={{"--row-count":Math.max(1,rows.filter(r=>r.column===col).length)}}>
-      <div className="column-heading" onDragOver={e=>e.preventDefault()} onDrop={()=>{if(dragId){setRows(old=>{const a=[...old],i=a.findIndex(x=>x.id===dragId);if(i>=0){const [item]=a.splice(i,1);item.column=col;a.push(item);}return a;});setDragId(null);}}}>स्तंभ {index+1} · येथे सोडा</div>
-      {rows.filter(r=>r.column===col).map(row=><div className="detail-row" key={row.id} draggable onDragStart={e=>{setDragId(row.id);e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",row.id);}} onDragOver={e=>{e.preventDefault();e.dataTransfer.dropEffect="move";}} onDrop={()=>reorder(row.id,col)} onDragEnd={()=>setDragId(null)} style={{opacity:dragId===row.id ? .45 : 1,borderBottom:showLines&&row.line!==false?undefined:"none"}}>
+    <div className="details-flow">
+     <div className="photo-flow-slot" style={{"--photo-width":photoBox.w+"px","--photo-height":photoBox.h+"px"}} aria-hidden="true"/>
+     <div className="details-list" style={{"--columns":columns.length}}>
+      {columns.map((col,index)=>{
+       const columnRows=rows.filter(r=>r.column===col);
+       return <section className="detail-column" key={col} data-column={col}>
+        <div className="column-heading" onDragOver={e=>e.preventDefault()} onDrop={()=>{if(dragId){setRows(old=>{const a=[...old],i=a.findIndex(x=>x.id===dragId);if(i>=0){const [item]=a.splice(i,1);item.column=col;a.push(item);}return a;});setDragId(null);}}}>स्तंभ {index+1} · येथे सोडा</div>
+      {columnRows.map(row=><div className="detail-row" key={row.id} draggable onDragStart={e=>{setDragId(row.id);e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",row.id);}} onDragOver={e=>{e.preventDefault();e.dataTransfer.dropEffect="move";}} onDrop={()=>reorder(row.id,col)} onDragEnd={()=>setDragId(null)} style={{opacity:dragId===row.id ? .45 : 1,borderBottom:showLines&&row.line!==false?undefined:"none"}}>
        <span className="row-grip" title="ओळ हलवा"><GripVertical size={14}/></span>
        <div className="detail-label" data-editable>{row.label}</div>
        <div className="detail-colon" data-editable contentEditable suppressContentEditableWarning style={{visibility:row.colon?"visible":"hidden"}}>:-</div>
        <div className="detail-value multiline-edit" data-editable>{row.value}</div>
        <span className="row-actions"><button className="toggle-colon" onClick={()=>toggleColon(row.id)} title=":- दाखवा / लपवा">{row.colon?" :-":" + "}</button><button className="toggle-colon" onClick={()=>toggleLine(row.id)} title="या ओळीची रेषा दाखवा / लपवा">{row.line===false?"रेषा +":"रेषा −"}</button><button className="delete-row" onClick={()=>setRows(v=>v.filter(x=>x.id!==row.id))} title="ओळ काढा"><Trash2 size={12}/></button></span>
       </div>)}
-     </section>)}
+       </section>;
+      })}
+     </div>
     </div>
     <div className="biodata-footer" data-editable>कु. शिल्पा चंद्रकांत खेडगावकर</div>
    </article>
