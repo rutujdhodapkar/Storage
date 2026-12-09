@@ -18,6 +18,15 @@ export default function App(){
  const [dragId,setDragId]=useState(null);
  const [showPhotoTools,setShowPhotoTools]=useState(false);
  const canvasWrap=useRef(null),drag=useRef(null);
+ // Netlify injects its promotional badge as .nl-wrap. Remove it if present now
+ // and watch for late injection after the app has mounted.
+ useEffect(()=>{
+  const removeNetlifyBadge=()=>document.querySelectorAll(".nl-wrap").forEach(node=>node.remove());
+  removeNetlifyBadge();
+  const observer=new MutationObserver(removeNetlifyBadge);
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+  return()=>observer.disconnect();
+ },[]);
  useEffect(()=>{const measure=()=>{if(canvasWrap.current)setScale(Math.min(1,(canvasWrap.current.clientWidth-12)/794));};measure();const ro=new ResizeObserver(measure);if(canvasWrap.current)ro.observe(canvasWrap.current);window.addEventListener("resize",measure);return()=>{ro.disconnect();window.removeEventListener("resize",measure);};},[]);
  const uploadPhoto=e=>{const f=e.target.files?.[0];if(f){setPhoto(URL.createObjectURL(f));setShowPhotoTools(true);}};
  const editOnDoubleClick=e=>{if(e.target.closest("button,label,input,img,.photo-frame"))return;const el=e.target.closest("[data-editable]");if(!el)return;el.contentEditable="true";el.classList.add("editing");el.focus();const finish=()=>{el.contentEditable="false";el.classList.remove("editing");el.removeEventListener("blur",finish);};el.addEventListener("blur",finish);};
