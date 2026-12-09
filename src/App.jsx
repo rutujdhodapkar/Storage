@@ -4,8 +4,8 @@ import { Printer, Upload, UserRound } from "lucide-react";
 const p = {
   name: "शिल्पा चंद्रकांत खेडगावकर",
   dob: "०९ एप्रिल १९८८", time: "सायंकाळी ५:३५", birthPlace: "नाशिक, महाराष्ट्र",
-  height: "५ फूट ३ इंच", blood: "ओ निगेटिव्ह (O-ve)", clan: "वडनेरे",
-  education: "बी.ई. (यांत्रिक अभियांत्रिकी)", company: "पॅकर इंडिया लिमिटेड (PACCAR India Limited)",
+  height: "५ फूट ३ इंच", blood: "ओ निगेटिव्ह", clan: "वडनेरे",
+  education: "बी.ई. (यांत्रिक अभियांत्रिकी)", company: "पॅकर इंडिया लिमिटेड",
   location: "बालेवाडी, पुणे", income: "₹३५ लाख वार्षिक",
   father: "श्री. चंद्रकांत विष्णू खेडगावकर", fatherWork: "सेवानिवृत्त — इंडियन ऑइल",
   mother: "श्रीमती रजनी खेडगावकर", motherWork: "गृहिणी",
