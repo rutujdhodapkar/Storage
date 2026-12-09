@@ -80,22 +80,27 @@ body{margin:0;min-width:320px;background:#e9e5dc}
  .delete-row{opacity:.8}
 }
 
-/* Let biodata entries occupy the free area beside the portrait, then flow
-   across the full page once they pass the portrait's bottom edge. */
-.details-flow{position:relative;flex:1 1 auto;min-height:0;isolation:isolate}
-.details-list{display:block!important;position:relative;width:100%;height:100%;min-height:0;padding:0!important;overflow:visible}
-.photo-flow-slot{float:right;shape-outside:inset(0);width:var(--photo-width);height:var(--photo-height);margin:24px 0 12px 18px;visibility:hidden;pointer-events:none}
-.details-list:after{content:"";display:table;clear:both}
-.detail-column{display:contents!important}
-.detail-column .column-heading{display:none}
-.detail-column .detail-row{display:grid;grid-template-columns:16px minmax(88px,.85fr) 18px minmax(0,1.6fr) auto;break-inside:avoid;min-height:43px;padding:7px 0}
-@media(max-width:650px){.detail-column .detail-row{grid-template-columns:12px minmax(0,.85fr) 13px minmax(0,1.5fr) auto}}
+
+/* Photo-aware automatic row packing: only the rows whose vertical space
+   intersects the portrait are narrowed; all following rows use full width. */
+.details-flow{position:relative;display:block;flex:1 1 auto;min-height:0;width:100%;overflow:visible}
+.photo-flow-slot{display:none!important}
+.photo-side-rows{display:flex;flex-direction:column;gap:0;width:var(--side-width);max-width:calc(100% - 12px);position:relative;z-index:1}
+.photo-side-rows.side-left{float:left;margin:0 18px 8px 0}
+.photo-side-rows.side-right{float:right;margin:0 0 8px 18px}
+.photo-side-rows .detail-row{display:grid;grid-template-columns:12px minmax(78px,.8fr) 14px minmax(0,1.5fr) auto;gap:3px;align-items:center;min-height:40px;padding:5px 0;font-size:12px;line-height:1.45;break-inside:avoid}
+.details-list{display:grid!important;grid-template-columns:repeat(var(--columns,2),minmax(0,1fr));column-gap:18px;align-content:start;clear:both;width:100%;height:auto;min-height:0;overflow:visible}
+.detail-column{display:flex!important;flex-direction:column;min-width:0}
+.detail-column .detail-row{display:grid;grid-template-columns:12px minmax(78px,.8fr) 14px minmax(0,1.5fr) auto;gap:3px;align-items:center;min-height:40px;padding:5px 0;font-size:12px;line-height:1.45;break-inside:avoid}
 @media print{
- .details-flow{display:block!important;flex:1 1 auto!important;min-height:0!important}
- .details-list{display:block!important;width:100%!important;height:100%!important;overflow:visible!important}
- .photo-flow-slot{margin-top:24px!important;margin-bottom:12px!important}
- .detail-column{display:contents!important}
- .detail-column .detail-row{display:grid!important;grid-template-columns:40mm 8mm minmax(0,1fr)!important;min-height:13mm!important;padding:2mm 1mm!important;font-size:16pt!important;break-inside:avoid!important}
+ .details-flow{display:block!important;flex:1 1 auto!important;min-height:0!important;overflow:visible!important}
+ .photo-side-rows{display:flex!important;width:var(--side-width)!important;max-width:calc(100% - 12px)!important}
+ .photo-side-rows .detail-row{grid-template-columns:27mm 6mm minmax(0,1fr)!important;min-height:11mm!important;padding:1.5mm 0!important;font-size:11pt!important;line-height:1.35!important}
+ .photo-side-rows .row-grip,.photo-side-rows .row-actions{display:none!important}
+ .details-list{display:grid!important;grid-template-columns:repeat(var(--columns,2),minmax(0,1fr))!important;gap:5mm!important;clear:both!important;flex:0 0 auto!important;width:100%!important;height:auto!important;margin:0!important;padding:0!important}
+ .detail-column{display:flex!important;flex-direction:column!important;min-height:0!important}
+ .detail-column .detail-row{display:grid!important;grid-template-columns:27mm 6mm minmax(0,1fr)!important;min-height:11mm!important;height:auto!important;flex:0 0 auto!important;padding:1.5mm 0!important;margin:0!important;font-size:11pt!important;line-height:1.35!important}
+ .detail-column .detail-label,.detail-column .detail-value,.detail-column .detail-colon{font-size:11pt!important;line-height:1.35!important}
 }
 
 @page{size:A4 portrait;margin:0}
