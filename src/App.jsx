@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Printer, Upload, UserRound } from "lucide-react";
 
 const p = {
@@ -28,26 +28,11 @@ function Row({ label, value }) {
 }
 export default function App() {
   const [photo, setPhoto] = useState("");
-  const [showNotice, setShowNotice] = useState(true);
-  useEffect(() => {
-    const timeout = window.setTimeout(() => setShowNotice(false), 3000);
-    return () => window.clearTimeout(timeout);
-  }, []);
   const uploadPhoto = (event) => {
     const file = event.target.files?.[0];
     if (file) setPhoto(URL.createObjectURL(file));
   };
-  return <>
-    {showNotice && <div style={{position:"fixed",inset:0,zIndex:9999,display:"grid",placeItems:"center",padding:20,background:"rgba(12,22,40,.62)"}}>
-      <div role="dialog" aria-modal="true" style={{width:"min(420px,100%)",background:"#fff",borderRadius:16,padding:"28px 24px",textAlign:"center",boxShadow:"0 20px 60px rgba(0,0,0,.25)"}}>
-        <div style={{fontSize:34,marginBottom:12}}>🔒</div>
-        <h2 style={{margin:"0 0 10px",fontSize:21,color:"#172b4d"}}>अजून पेमेंट झालेले नाही!</h2>
-        <p style={{margin:"0 0 18px",lineHeight:1.6,color:"#4b5563"}}>बायोडाटा अनलॉक करण्यासाठी कृपया शुल्क भरा.</p>
-        <button onClick={() => setShowNotice(false)} style={{border:0,borderRadius:8,padding:"11px 22px",background:"#17365d",color:"#fff",fontWeight:600,cursor:"pointer"}}>ठीक आहे, बायोडाटा पाहा</button>
-        <p style={{fontSize:11,color:"#9ca3af",margin:"14px 0 0"}}>ही केवळ गंमत आहे. कोणतेही पेमेंट आवश्यक नाही.</p>
-      </div>
-    </div>}
-    <main className="page-shell">
+  return <main className="page-shell">
       <div className="toolbar"><span>MATRIMONIAL BIODATA</span><button onClick={() => window.print()}><Printer size={16}/> Print / Save PDF</button></div>
       <article className="biodata">
         <header className="resume-header">
@@ -99,6 +84,5 @@ export default function App() {
         <footer className="resume-footer">SHILPA CHANDRAKANT KHEDGAONKAR <span>•</span> NASHIK, MAHARASHTRA</footer>
       </article>
       <p className="screen-note">Upload a photograph using the box above. Use “Print / Save PDF” to create a clean A4 copy.</p>
-    </main>
-  </>;
+    </main>;
 }
