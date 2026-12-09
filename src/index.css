@@ -75,3 +75,62 @@
  .photo-frame{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
  *{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
 }
+
+/* Final A4 print sizing: use the sheet, not a small centered content block. */
+@media print {
+  @page { size: 210mm 297mm; margin: 0; }
+  html, body, #root, .page-shell {
+    width: 210mm !important; min-width: 210mm !important; max-width: 210mm !important;
+    height: 297mm !important; min-height: 297mm !important;
+    margin: 0 !important; padding: 0 !important; overflow: hidden !important;
+  }
+  .canvas-viewport, .canvas-scaler {
+    display: block !important; width: 210mm !important; min-width: 210mm !important;
+    max-width: 210mm !important; height: 297mm !important; margin: 0 !important;
+    padding: 0 !important; overflow: hidden !important;
+  }
+  .biodata {
+    display: flex !important; flex-direction: column !important; align-items: stretch !important;
+    box-sizing: border-box !important; width: 210mm !important; min-width: 210mm !important;
+    max-width: 210mm !important; height: 297mm !important; min-height: 297mm !important;
+    padding: 9mm 11mm 8mm !important; margin: 0 !important;
+    transform: none !important; overflow: hidden !important; box-shadow: none !important;
+    border: 0 !important; font-family: 'Noto Sans Devanagari', sans-serif !important;
+  }
+  .auspicious { flex: 0 0 auto !important; font-size: 16pt !important; line-height: 1.5 !important; margin: 0 0 3mm !important; }
+  .biodata-header { flex: 0 0 15mm !important; width: 100% !important; height: 15mm !important; margin: 0 !important; justify-content: center !important; }
+  .biodata-header h1 { font-size: 26pt !important; line-height: 1.4 !important; }
+  .details-list {
+    display: grid !important; grid-template-columns: repeat(var(--columns,1), minmax(0,1fr)) !important;
+    align-self: stretch !important; width: 100% !important; min-width: 0 !important; max-width: none !important;
+    flex: 1 1 auto !important; height: auto !important; min-height: 0 !important;
+    gap: 7mm !important; margin: 2mm 0 3mm !important; padding: 0 !important;
+    align-content: stretch !important; overflow: visible !important;
+  }
+  .detail-column {
+    display: flex !important; flex-direction: column !important; justify-content: flex-start !important;
+    align-self: stretch !important; width: 100% !important; min-width: 0 !important; max-width: none !important;
+    gap: 0 !important; overflow: visible !important;
+  }
+  .detail-row {
+    display: grid !important; grid-template-columns: 42mm 8mm minmax(0,1fr) !important;
+    align-items: center !important; align-content: center !important;
+    width: 100% !important; min-width: 0 !important; max-width: none !important;
+    min-height: 11.5mm !important; height: auto !important;
+    padding: 2.2mm 1mm !important; margin: 0 !important;
+    column-gap: 2mm !important; font-size: 15pt !important; line-height: 1.5 !important;
+    break-inside: avoid !important; overflow: visible !important;
+  }
+  .detail-label { grid-column: 1 !important; font-size: 15pt !important; font-weight: 600 !important; line-height: 1.5 !important; }
+  .detail-colon { grid-column: 2 !important; font-size: 15pt !important; text-align: center !important; line-height: 1.5 !important; }
+  .detail-value { grid-column: 3 !important; font-size: 15pt !important; line-height: 1.5 !important; }
+  .detail-label, .detail-value, .detail-colon {
+    min-width: 0 !important; max-width: 100% !important; white-space: pre-wrap !important;
+    word-break: normal !important; overflow-wrap: break-word !important;
+  }
+  .row-grip, .row-actions, .delete-row, .toggle-colon, .column-heading { display: none !important; }
+  .biodata-footer { flex: 0 0 auto !important; margin: 3mm 0 0 !important; font-size: 14pt !important; line-height: 1.5 !important; }
+  /* Hide site badges/branding injected into the rendered page, not browser print headers. */
+  a[href*="netlify.com"], a[href*="netlify.app"], iframe[src*="netlify"], [class*="netlify-badge"], [id*="netlify-badge"], [aria-label*="Netlify"] { display: none !important; visibility: hidden !important; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+}
