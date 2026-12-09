@@ -53,8 +53,8 @@ export default function App(){
  useEffect(()=>{const measure=()=>{if(canvasWrap.current)setScale(Math.min(1,(canvasWrap.current.clientWidth-12)/794));};measure();const ro=new ResizeObserver(measure);if(canvasWrap.current)ro.observe(canvasWrap.current);window.addEventListener("resize",measure);return()=>{ro.disconnect();window.removeEventListener("resize",measure);};},[]);
  const uploadPhoto=e=>{const f=e.target.files?.[0];if(f){setPhoto(URL.createObjectURL(f));setShowPhotoTools(true);}};
  const editOnDoubleClick=e=>{if(e.target.closest("button,label,input,img,.photo-frame"))return;const el=e.target.closest("[data-editable]");if(!el)return;el.contentEditable="true";el.classList.add("editing");el.focus();const finish=()=>{el.contentEditable="false";el.classList.remove("editing");el.removeEventListener("blur",finish);};el.addEventListener("blur",finish);};
- const addColumn=()=>{if(columns.length>=3)return;const id=Math.max(...columns)+1;setColumns(v=>[...v,id]);setActiveColumn(id);};
- const removeColumn=()=>{if(columns.length<=1)return;const id=activeColumn;setRows(v=>v.filter(r=>r.column!==id));const next=columns.filter(c=>c!==id);setColumns(next);setActiveColumn(next[0]);};
+ const addColumn=()=>{if(columns.length>=2)return;const id=Math.max(...columns)+1;setColumns(v=>[...v,id]);setActiveColumn(id);};
+ const removeColumn=()=>{if(columns.length<=2)return;const id=activeColumn;setRows(v=>v.filter(r=>r.column!==id));const next=columns.filter(c=>c!==id);setColumns(next);setActiveColumn(next[0]);};
  const addRow=()=>setRows(v=>[...v,{id:"row-"+Date.now(),label:"नवीन माहिती",value:"येथे माहिती लिहा",colon:true,column:activeColumn}]);
  const toggleColon=id=>setRows(v=>v.map(r=>r.id===id?{...r,colon:!r.colon}:r));
  const toggleLine=id=>setRows(v=>v.map(r=>r.id===id?{...r,line:!(r.line!==false)}:r));
@@ -70,8 +70,8 @@ export default function App(){
   <div className="toolbar"><span>विवाह परिचयपत्र संपादक</span><div className="toolbar-actions">
    <label className="column-select">ओळ कोणत्या स्तंभात? <select value={activeColumn} onChange={e=>setActiveColumn(+e.target.value)}>{columns.map((c,i)=><option key={c} value={c}>स्तंभ {i+1}</option>)}</select></label>
    <button className="secondary-action" onClick={addRow}><Plus size={15}/> निवडलेल्या स्तंभात ओळ जोडा</button>
-   <button className="secondary-action" onClick={removeColumn} disabled={columns.length===1}><Minus size={15}/> स्तंभ काढा</button>
-   <button className="secondary-action" onClick={addColumn} disabled={columns.length===3}><Columns3 size={15}/> रिकामा स्तंभ जोडा</button>
+   <button className="secondary-action" onClick={removeColumn} disabled={columns.length<=2}><Minus size={15}/> स्तंभ काढा</button>
+   <button className="secondary-action" onClick={addColumn} disabled={columns.length>=2}><Columns3 size={15}/> रिकामा स्तंभ जोडा</button>
    <button onClick={()=>window.print()}><Printer size={15}/> PDF / प्रिंट</button>
   </div></div>
   <div className="color-editor"><strong>पानाचा रंग</strong>{palettes.map(p=><button key={p.value} className={pageColor===p.value?"active":""} title={p.name} onClick={()=>setPageColor(p.value)}><i style={{background:p.value}}/>{p.name}</button>)}<label className="custom-color">कस्टम रंग <input type="color" value={pageColor} onChange={e=>setPageColor(e.target.value)}/></label><label className="line-toggle"><input type="checkbox" checked={showLines} onChange={e=>setShowLines(e.target.checked)}/> ओळींच्या विभाजक रेषा दाखवा</label></div>
