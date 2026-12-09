@@ -65,12 +65,7 @@ export default function App(){
  const reorder=(targetId,targetColumn)=>{if(!dragId||dragId===targetId)return;setRows(old=>{const a=[...old],from=a.findIndex(x=>x.id===dragId),to=a.findIndex(x=>x.id===targetId);if(from<0)return old;const [item]=a.splice(from,1);item.column=targetColumn;if(to<0){a.push(item);return a;}const insertAt=a.findIndex(x=>x.id===targetId);a.splice(insertAt,0,item);return a;});setDragId(null);};
 
  const detailTop=132;
- const photoOverlap=Math.max(0,Math.min(photoBox.y+photoBox.h,1123)-Math.max(photoBox.y,detailTop));
- const sideRowCount=photoBox.x>397?Math.min(rows.length,Math.max(0,Math.floor((photoOverlap-8)/44))):Math.min(rows.length,Math.max(0,Math.floor((photoOverlap-8)/44)));
- const sideRows=rows.slice(0,sideRowCount);
- const remainingRows=rows.slice(sideRowCount);
- const sideWidth=photoBox.x>397?Math.max(190,photoBox.x-48-18):Math.max(190,794-photoBox.x-photoBox.w-48-18);
- const sideOnLeft=photoBox.x>397;
+ const secondColumnOffset=Math.max(0,photoBox.y+photoBox.h-detailTop);
  return <main className="page-shell">
   <div className="toolbar"><span>विवाह परिचयपत्र संपादक</span><div className="toolbar-actions">
    <label className="column-select">ओळ कोणत्या स्तंभात? <select value={activeColumn} onChange={e=>setActiveColumn(+e.target.value)}>{columns.map((c,i)=><option key={c} value={c}>स्तंभ {i+1}</option>)}</select></label>
@@ -95,26 +90,20 @@ export default function App(){
      {["nw","ne","sw","se"].map(c=><button key={c} type="button" className={"photo-resize-handle "+c} aria-label="फोटोचा आकार बदला" onPointerDown={e=>startPhotoResize(e,c)} onPointerMove={resizePhoto} onPointerUp={()=>drag.current=null} onPointerCancel={()=>drag.current=null}/>)}
     </div>
     <div className="details-flow">
-     {sideRows.length>0&&<section className={"photo-side-rows "+(sideOnLeft?"side-left":"side-right")} style={{"--side-width":sideWidth+"px"}}>
-      {sideRows.map(row=>(<div className="detail-row" key={row.id} draggable onDragStart={e=>{setDragId(row.id);e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",row.id);}} onDragOver={e=>{e.preventDefault();e.dataTransfer.dropEffect="move";}} onDrop={()=>reorder(row.id,row.column)} onDragEnd={()=>setDragId(null)} style={{opacity:dragId===row.id ? .45 : 1,borderBottom:showLines&&row.line!==false?undefined:"none"}}>
+     <div className="details-list two-column-layout">
+      {columns.slice(0,2).map((col,index)=>{
+       const columnRows=rows.filter(r=>r.column===col);
+       return <section className={"detail-column column-"+(index+1)} key={col} data-column={col} style={index===1?{"--column-top-offset":secondColumnOffset+"px"}:undefined}>
+        <div className="column-heading" onDragOver={e=>e.preventDefault()} onDrop={()=>{if(dragId){setRows(old=>{const a=[...old],i=a.findIndex(x=>x.id===dragId);if(i>=0){const [item]=a.splice(i,1);item.column=col;a.push(item);}return a;});setDragId(null);}}}>स्तंभ {index+1} · येथे सोडा</div>
+        {columnRows.map(row=>(<div className="detail-row" key={row.id} draggable onDragStart={e=>{setDragId(row.id);e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",row.id);}} onDragOver={e=>{e.preventDefault();e.dataTransfer.dropEffect="move";}} onDrop={()=>reorder(row.id,col)} onDragEnd={()=>setDragId(null)} style={{opacity:dragId===row.id ? .45 : 1,borderBottom:showLines&&row.line!==false?undefined:"none"}}>
        <span className="row-grip" title="ओळ हलवा"><GripVertical size={14}/></span>
        <div className="detail-label" data-editable>{row.label}</div>
        <div className="detail-colon" data-editable contentEditable suppressContentEditableWarning style={{visibility:row.colon?"visible":"hidden"}}>:-</div>
        <div className="detail-value multiline-edit" data-editable>{row.value}</div>
        <span className="row-actions"><button className="toggle-colon" onClick={()=>toggleColon(row.id)} title=":- दाखवा / लपवा">{row.colon?" :-":" + "}</button><button className="toggle-colon" onClick={()=>toggleLine(row.id)} title="या ओळीची रेषा दाखवा / लपवा">{row.line===false?"रेषा +":"रेषा −"}</button><button className="delete-row" onClick={()=>setRows(v=>v.filter(x=>x.id!==row.id))} title="ओळ काढा"><Trash2 size={12}/></button></span>
       </div>))}
-     </section>}
-     <div className="details-list" style={{"--columns":columns.length}}>
-      {columns.map((col,index)=><section className="detail-column" key={col} data-column={col} style={{"--row-count":Math.max(1,remainingRows.filter(r=>r.column===col).length)}}>
-       <div className="column-heading" onDragOver={e=>e.preventDefault()} onDrop={()=>{if(dragId){setRows(old=>{const a=[...old],i=a.findIndex(x=>x.id===dragId);if(i>=0){const [item]=a.splice(i,1);item.column=col;a.push(item);}return a;});setDragId(null);}}}>स्तंभ {index+1} · येथे सोडा</div>
-       {remainingRows.filter(r=>r.column===col).map(row=>(<div className="detail-row" key={row.id} draggable onDragStart={e=>{setDragId(row.id);e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",row.id);}} onDragOver={e=>{e.preventDefault();e.dataTransfer.dropEffect="move";}} onDrop={()=>reorder(row.id,row.column)} onDragEnd={()=>setDragId(null)} style={{opacity:dragId===row.id ? .45 : 1,borderBottom:showLines&&row.line!==false?undefined:"none"}}>
-       <span className="row-grip" title="ओळ हलवा"><GripVertical size={14}/></span>
-       <div className="detail-label" data-editable>{row.label}</div>
-       <div className="detail-colon" data-editable contentEditable suppressContentEditableWarning style={{visibility:row.colon?"visible":"hidden"}}>:-</div>
-       <div className="detail-value multiline-edit" data-editable>{row.value}</div>
-       <span className="row-actions"><button className="toggle-colon" onClick={()=>toggleColon(row.id)} title=":- दाखवा / लपवा">{row.colon?" :-":" + "}</button><button className="toggle-colon" onClick={()=>toggleLine(row.id)} title="या ओळीची रेषा दाखवा / लपवा">{row.line===false?"रेषा +":"रेषा −"}</button><button className="delete-row" onClick={()=>setRows(v=>v.filter(x=>x.id!==row.id))} title="ओळ काढा"><Trash2 size={12}/></button></span>
-      </div>))}
-      </section>)}
+       </section>;
+      })}
      </div>
     </div>
     <div className="biodata-footer" data-editable>कु. शिल्पा चंद्रकांत खेडगावकर</div>
