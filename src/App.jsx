@@ -81,7 +81,7 @@ export default function App() {
             <span className="photo-move-hint"><Move size={12}/></span>
           </div>
           <div className="details-list" style={{"--columns":columns}}>
-            {rows.map(row=><div className="detail-row" key={row.id} draggable onDragStart={()=>setDragId(row.id)} onDragOver={e=>e.preventDefault()} onDrop={()=>reorder(row.id)} onDragEnd={()=>setDragId(null)} data-rowid={row.id} style={{opacity:dragId===row.id?.45:1}}>
+            {rows.map(row=><div className="detail-row" key={row.id} draggable onDragStart={()=>setDragId(row.id)} onDragOver={e=>e.preventDefault()} onDrop={()=>reorder(row.id)} onDragEnd={()=>setDragId(null)} data-rowid={row.id} style={{opacity:dragId===row.id ? .45 : 1}}>
               <span className="row-grip" title="ओळ हलवा">⠿</span>
               <div className="detail-label" data-editable>{row.label}</div><div className="detail-colon">:-</div><div className="detail-value" data-editable>{row.value}</div>
               <button className="delete-row" onClick={()=>setRows(v=>v.filter(x=>x.id!==row.id))} title="ओळ काढा"><Trash2 size={12}/></button>
