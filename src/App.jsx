@@ -96,7 +96,7 @@ export default function App(){
     </div>
     <div className="details-flow">
      {sideRows.length>0&&<section className={"photo-side-rows "+(sideOnLeft?"side-left":"side-right")} style={{"--side-width":sideWidth+"px"}}>
-      {sideRows.map(row=>(<div className="detail-row" key={row.id} draggable onDragStart={e=>{setDragId(row.id);e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",row.id);}} onDragOver={e=>{e.preventDefault();e.dataTransfer.dropEffect="move";}} onDrop={()=>reorder(row.id,row.column)} onDragEnd={()=>setDragId(null)} style={{opacity:dragId===row.id?.45:1,borderBottom:showLines&&row.line!==false?undefined:"none"}}>
+      {sideRows.map(row=>(<div className="detail-row" key={row.id} draggable onDragStart={e=>{setDragId(row.id);e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",row.id);}} onDragOver={e=>{e.preventDefault();e.dataTransfer.dropEffect="move";}} onDrop={()=>reorder(row.id,row.column)} onDragEnd={()=>setDragId(null)} style={{opacity:dragId===row.id ? .45 : 1,borderBottom:showLines&&row.line!==false?undefined:"none"}}>
        <span className="row-grip" title="ओळ हलवा"><GripVertical size={14}/></span>
        <div className="detail-label" data-editable>{row.label}</div>
        <div className="detail-colon" data-editable contentEditable suppressContentEditableWarning style={{visibility:row.colon?"visible":"hidden"}}>:-</div>
@@ -107,7 +107,7 @@ export default function App(){
      <div className="details-list" style={{"--columns":columns.length}}>
       {columns.map((col,index)=><section className="detail-column" key={col} data-column={col} style={{"--row-count":Math.max(1,remainingRows.filter(r=>r.column===col).length)}}>
        <div className="column-heading" onDragOver={e=>e.preventDefault()} onDrop={()=>{if(dragId){setRows(old=>{const a=[...old],i=a.findIndex(x=>x.id===dragId);if(i>=0){const [item]=a.splice(i,1);item.column=col;a.push(item);}return a;});setDragId(null);}}}>स्तंभ {index+1} · येथे सोडा</div>
-       {remainingRows.filter(r=>r.column===col).map(row=>(<div className="detail-row" key={row.id} draggable onDragStart={e=>{setDragId(row.id);e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",row.id);}} onDragOver={e=>{e.preventDefault();e.dataTransfer.dropEffect="move";}} onDrop={()=>reorder(row.id,row.column)} onDragEnd={()=>setDragId(null)} style={{opacity:dragId===row.id?.45:1,borderBottom:showLines&&row.line!==false?undefined:"none"}}>
+       {remainingRows.filter(r=>r.column===col).map(row=>(<div className="detail-row" key={row.id} draggable onDragStart={e=>{setDragId(row.id);e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",row.id);}} onDragOver={e=>{e.preventDefault();e.dataTransfer.dropEffect="move";}} onDrop={()=>reorder(row.id,row.column)} onDragEnd={()=>setDragId(null)} style={{opacity:dragId===row.id ? .45 : 1,borderBottom:showLines&&row.line!==false?undefined:"none"}}>
        <span className="row-grip" title="ओळ हलवा"><GripVertical size={14}/></span>
        <div className="detail-label" data-editable>{row.label}</div>
        <div className="detail-colon" data-editable contentEditable suppressContentEditableWarning style={{visibility:row.colon?"visible":"hidden"}}>:-</div>
