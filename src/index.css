@@ -79,6 +79,25 @@ body{margin:0;min-width:320px;background:#e9e5dc}
  .toggle-colon{font-size:9px;padding:2px}
  .delete-row{opacity:.8}
 }
+
+/* Let biodata entries occupy the free area beside the portrait, then flow
+   across the full page once they pass the portrait's bottom edge. */
+.details-flow{position:relative;flex:1 1 auto;min-height:0;isolation:isolate}
+.details-list{display:block!important;position:relative;width:100%;height:100%;min-height:0;padding:0!important;overflow:visible}
+.photo-flow-slot{float:right;shape-outside:inset(0);width:var(--photo-width);height:var(--photo-height);margin:24px 0 12px 18px;visibility:hidden;pointer-events:none}
+.details-list:after{content:"";display:table;clear:both}
+.detail-column{display:contents!important}
+.detail-column .column-heading{display:none}
+.detail-column .detail-row{display:grid;grid-template-columns:16px minmax(88px,.85fr) 18px minmax(0,1.6fr) auto;break-inside:avoid;min-height:43px;padding:7px 0}
+@media(max-width:650px){.detail-column .detail-row{grid-template-columns:12px minmax(0,.85fr) 13px minmax(0,1.5fr) auto}}
+@media print{
+ .details-flow{display:block!important;flex:1 1 auto!important;min-height:0!important}
+ .details-list{display:block!important;width:100%!important;height:100%!important;overflow:visible!important}
+ .photo-flow-slot{margin-top:24px!important;margin-bottom:12px!important}
+ .detail-column{display:contents!important}
+ .detail-column .detail-row{display:grid!important;grid-template-columns:40mm 8mm minmax(0,1fr)!important;min-height:13mm!important;padding:2mm 1mm!important;font-size:16pt!important;break-inside:avoid!important}
+}
+
 @page{size:A4 portrait;margin:0}
 @media print{
  html,body,#root,.page-shell{width:210mm!important;min-width:210mm!important;max-width:210mm!important;height:297mm!important;min-height:297mm!important;margin:0!important;padding:0!important;background:#fff!important;overflow:hidden!important}
