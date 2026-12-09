@@ -26,7 +26,7 @@ const initialFields = [
 ["संपर्क व्यक्ती","श्री. सुनील बाविस्कर"],
 ["संपर्क क्रमांक","+91 98815 29001"],
 ["अपेक्षा","उच्चशिक्षित, अनुरूप व सुशिक्षित कुटुंबातील वर."]
-].map((r,i)=>({id:"row-"+i,label:r[0],value:r[1],colon:true,column:i<12?0:1,line:true}));
+].map((r,i)=>({id:"row-"+i,label:r[0],value:r[1],colon:true,column:i<16?0:1,line:true}));
 
 export default function App(){
  const [photo,setPhoto]=useState("");
