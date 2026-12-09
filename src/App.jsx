@@ -28,7 +28,7 @@ export default function App(){
  const toggleLine=id=>setRows(v=>v.map(r=>r.id===id?{...r,line:!(r.line!==false)}:r));
  const startPhotoDrag=e=>{e.preventDefault();drag.current={x:e.clientX,y:e.clientY,ox:photoBox.x,oy:photoBox.y};e.currentTarget.setPointerCapture(e.pointerId);};
  const movePhoto=e=>{if(!drag.current)return;const d=drag.current;setPhotoBox(v=>({...v,x:Math.max(0,Math.min(794-v.w,d.ox+(e.clientX-d.x)/scale)),y:Math.max(0,Math.min(1123-v.h,d.oy+(e.clientY-d.y)/scale))}));};
- const reorder=(targetId)=>{if(!dragId||dragId===targetId)return;setRows(old=>{const a=[...old],from=a.findIndex(x=>x.id===dragId),to=a.findIndex(x=>x.id===targetId);if(from<0||to<0||a[from].column!==a[to].column)return old;const [item]=a.splice(from,1);a.splice(to,0,item);return a;});setDragId(null);};
+ const reorder=(targetId,targetColumn)=>{if(!dragId||dragId===targetId)return;setRows(old=>{const a=[...old],from=a.findIndex(x=>x.id===dragId),to=a.findIndex(x=>x.id===targetId);if(from<0)return old;const [item]=a.splice(from,1);item.column=targetColumn;if(to<0){a.push(item);return a;}const insertAt=a.findIndex(x=>x.id===targetId);a.splice(insertAt,0,item);return a;});setDragId(null);};
  return <main className="page-shell">
   <div className="toolbar"><span>विवाह परिचयपत्र संपादक</span><div className="toolbar-actions">
    <label className="column-select">ओळ कोणत्या स्तंभात? <select value={activeColumn} onChange={e=>setActiveColumn(+e.target.value)}>{columns.map((c,i)=><option key={c} value={c}>स्तंभ {i+1}</option>)}</select></label>
@@ -53,8 +53,8 @@ export default function App(){
     </div>
     <div className="details-list" style={{"--columns":columns.length}}>
      {columns.map((col,index)=><section className="detail-column" key={col} data-column={col} style={{"--row-count":Math.max(1,rows.filter(r=>r.column===col).length)}}>
-      <div className="column-heading">स्तंभ {index+1}</div>
-      {rows.filter(r=>r.column===col).map(row=><div className="detail-row" key={row.id} draggable onDragStart={()=>setDragId(row.id)} onDragOver={e=>e.preventDefault()} onDrop={()=>reorder(row.id)} onDragEnd={()=>setDragId(null)} style={{opacity:dragId===row.id ? .45 : 1,borderBottom:showLines&&row.line!==false?undefined:"none"}}>
+      <div className="column-heading" onDragOver={e=>e.preventDefault()} onDrop={()=>{if(dragId){setRows(old=>{const a=[...old],i=a.findIndex(x=>x.id===dragId);if(i>=0){const [item]=a.splice(i,1);item.column=col;a.push(item);}return a;});setDragId(null);}}}>स्तंभ {index+1} · येथे सोडा</div>
+      {rows.filter(r=>r.column===col).map(row=><div className="detail-row" key={row.id} draggable onDragStart={e=>{setDragId(row.id);e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",row.id);}} onDragOver={e=>{e.preventDefault();e.dataTransfer.dropEffect="move";}} onDrop={()=>reorder(row.id,col)} onDragEnd={()=>setDragId(null)} style={{opacity:dragId===row.id ? .45 : 1,borderBottom:showLines&&row.line!==false?undefined:"none"}}>
        <span className="row-grip" title="ओळ हलवा"><GripVertical size={14}/></span>
        <div className="detail-label" data-editable>{row.label}</div>
        <div className="detail-colon" data-editable contentEditable suppressContentEditableWarning style={{visibility:row.colon?"visible":"hidden"}}>:-</div>
